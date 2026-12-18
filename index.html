@@ -281,7 +281,6 @@ html{overflow-x:hidden}
 .nc-img{position:relative;z-index:1;background:#FFFFFF;border-bottom:1px solid var(--line)}
 .nc-img img{display:block;width:100%;max-height:180px;object-fit:cover}
 .nc-stk{position:absolute;z-index:0;width:46px;height:46px;opacity:.75;pointer-events:none}
-.nc-stk.a{left:-10px;top:-8px;transform:rotate(-20deg)}
 .nc-stk.b{right:-8px;bottom:-8px;transform:rotate(18deg)}
 /* fonds */
 .bg-papier{background:#FFFFFF}
@@ -298,16 +297,23 @@ html{overflow-x:hidden}
 .f-list{display:flex;flex-direction:column;gap:8px}
 .f-row{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;background:#FFFFFF;padding:0 8px 0 0}
 .f-row.on{border-color:var(--ink);background:var(--band)}
+.f-row .mini+.mini,.list-line .mini+.mini{margin-left:8px}
+#npSize,#npSort,#npLayout{appearance:none;-webkit-appearance:none;padding-right:40px;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2326262C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center/18px no-repeat}
 .f-pick{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px;padding:0 14px;border:0;background:transparent;font-size:16px;font-weight:700;text-align:left}
 .f-n{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 /* éditeur */
 body.ne-open{overflow:hidden}
-.note-editor{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:var(--text);animation:pop .22s ease-out}
+.note-editor{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:var(--text);animation:neIn .2s ease-out}
+@keyframes neIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* les fenêtres et les messages passent devant la note ouverte */
+body.ne-open .sheet-wrap{z-index:65}
+body.ne-open .toast{z-index:80;top:calc(64px + env(safe-area-inset-top,0px));bottom:auto}
 .ne-top{display:flex;align-items:center;gap:2px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 4px}
 .ne-ic{width:46px;height:46px;flex-shrink:0;border:0;border-radius:12px;background:transparent;color:inherit;display:grid;place-items:center}
 .ne-ic:active{background:rgba(0,0,0,.06)}
+.ne-ic:disabled{opacity:.28}
 .ne-scroll{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 48px;scroll-padding-bottom:40px}
-.ne-title{display:block;width:100%;border:0;background:transparent;font-family:var(--f-hand);font-weight:800;font-size:28px;letter-spacing:-.01em;line-height:1.15;color:inherit;outline:none;padding:4px 0}
+.ne-title{display:block;width:100%;border:0;background:transparent;font-family:var(--f-hand);font-weight:800;font-size:28px;letter-spacing:-.01em;line-height:1.15;color:inherit;outline:none;padding:4px 0;margin:0;resize:none;overflow:hidden}
 .ne-title::placeholder{color:currentColor;opacity:.35}
 .ne-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 14px;font-size:13px;color:var(--muted)}
 .ne-sep{width:1px;height:12px;background:currentColor;opacity:.4}
@@ -317,12 +323,15 @@ body.ne-open{overflow:hidden}
 .ne-body h3{font-size:1.25em;font-weight:800;margin:.4em 0 .2em}
 .ne-body ul{padding-left:1.3em;margin:.3em 0}
 .ne-body ul.todo{list-style:none;padding-left:0}
-.ne-body ul.todo>li{position:relative;padding:4px 0 4px 32px;min-height:1.6em}
-.ne-body ul.todo>li::before{content:"";position:absolute;left:2px;top:.45em;width:18px;height:18px;border:2px solid var(--ink);border-radius:5px;background:#FFFFFF}
-.ne-body ul.todo>li[data-done="1"]{text-decoration:line-through;opacity:.55}
+.ne-body ul.todo>li{position:relative;padding:5px 0 5px 36px;min-height:1.6em}
+.ne-body ul.todo>li::before{content:"";position:absolute;left:1px;top:calc(5px + .8em - 11px);box-sizing:border-box;width:22px;height:22px;border:2px solid var(--ink);border-radius:6px;background:#FFFFFF;cursor:pointer}
+.ne-body ul.todo>li[data-done="1"]{text-decoration:line-through;text-decoration-color:rgba(38,38,44,.35);color:#85858F}
 .ne-body ul.todo>li[data-done="1"]::before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFDF8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
+.note-editor.dark ul.todo>li::before{border-color:#C9D6EA;background-color:transparent}
+.note-editor.dark ul.todo>li[data-done="1"]{color:#9FB3CF;text-decoration-color:rgba(201,214,234,.5)}
+.note-editor.dark ul.todo>li[data-done="1"]::before{background:#C9D6EA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173455' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
 .ne-body figure{position:relative;margin:12px 0;border-radius:10px;overflow:hidden;-webkit-user-select:none;user-select:none}
-.ne-body figure img{display:block;width:100%;height:auto;border-radius:10px;border:1.5px solid var(--line);background:#FFFFFF}
+.ne-body figure img{display:block;box-sizing:border-box;width:100%;height:auto;border-radius:10px;border:1.5px solid var(--line);background:#FFFFFF}
 .fig-x{position:absolute;top:6px;right:6px;z-index:2;width:34px;height:34px;border:0;border-radius:50%;background:rgba(25,25,35,.55);color:#fff;display:grid;place-items:center}
 .fig-miss{padding:14px;font-size:13px;color:var(--muted);border:1.5px dashed var(--line);border-radius:10px}
 .n-audio{display:flex;align-items:center;gap:12px;padding:10px 52px 10px 10px;border-radius:999px;background:var(--band);color:var(--text)}
@@ -330,12 +339,12 @@ body.ne-open{overflow:hidden}
 .n-prog{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.7);overflow:hidden}
 .n-prog i{display:block;height:100%;width:0;background:var(--ink)}
 .n-dur{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
-.n-audio .fig-x{top:50%;transform:translateY(-50%);right:8px}
+.ne-body figure[data-kind="audio"] .fig-x{top:50%;transform:translateY(-50%);right:10px}
 .ne-bar{position:relative;flex:none;display:flex;justify-content:space-around;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);border-top:1.5px solid var(--line);color:var(--ink)}
 .note-editor.dark .ne-bar{background:rgba(20,40,66,.94);border-color:#2E5884;color:#F4F1FF}
 .ne-pop{position:absolute;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:12px 14px;background:var(--paper);border-top:1.5px solid var(--line);box-shadow:0 -10px 24px rgba(25,25,35,.12);color:var(--text)}
 .ne-pop[hidden]{display:none}
-.bg-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.bg-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:-6px -14px;padding:6px 14px}
 .bg-sw{position:relative;flex-shrink:0;width:72px;height:92px;border-radius:10px;border:1.5px solid var(--line);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;font-weight:800;color:var(--text)}
 .bg-sw.bg-nuit{color:#F4F1FF}
 .bg-sw img{position:absolute;right:-6px;top:-6px;width:36px;height:36px;opacity:.8}
@@ -349,20 +358,21 @@ body.ne-open{overflow:hidden}
 #recT{font-weight:800;font-variant-numeric:tabular-nums}
 .rec-dot{width:14px;height:14px;border-radius:50%;background:#E0405E;animation:micPulse 1.2s ease-out infinite}
 /* dessin */
-.draw-pad{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#FFFFFF;background-image:radial-gradient(circle,rgba(110,90,60,.18) 1px,transparent 1.3px);background-size:22px 22px;animation:pop .2s ease-out}
+.draw-pad{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#FFFFFF;background-image:radial-gradient(circle,rgba(110,90,60,.18) 1px,transparent 1.3px);background-size:22px 22px;animation:dpIn .18s ease-out;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+@keyframes dpIn{from{opacity:0}to{opacity:1}}
 .dp-top{display:flex;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 4px;color:#26262C}
-#dpCanvas{flex:1;width:100%;touch-action:none;cursor:crosshair}
-.dp-tools{display:flex;align-items:flex-end;gap:4px;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));overflow-x:auto;scrollbar-width:none}
-.dp-color{width:40px;height:40px;flex-shrink:0;margin:0 6px 10px 2px;border-radius:50%;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#dpCanvas{display:block;flex:1 1 0;min-height:0;width:100%;touch-action:none;cursor:crosshair}
+.dp-tools{flex:none;display:flex;align-items:flex-end;gap:4px;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));overflow-x:auto;scrollbar-width:none}
+.dp-color{width:40px;height:40px;flex-shrink:0;margin:0 6px 12px 2px;border-radius:50%;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .dp-pen{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:62px;padding:0;border:0;background:transparent;font-size:11px;font-weight:700;color:#66666F}
-.dp-pen i{display:block;width:16px;height:46px;border-radius:8px 8px 3px 3px;background:#EFE7DA;transition:transform .15s;transform:translateY(10px)}
-.dp-pen.on i{transform:translateY(0)}
+.dp-pen i{display:block;width:16px;height:46px;border-radius:8px 8px 3px 3px;background:#EFE7DA;transition:height .15s}
+.dp-pen:not(.on) i{height:34px}
 .dp-pen.on{color:#26262C}
 .pen-crayon i{background:linear-gradient(#1E1E24 0 6px,#E9D9C0 6px 14px,#F1F1F4 14px)}
 .pen-pinceau i{background:linear-gradient(#7FB0E0 0 9px,#F1F1F4 9px)}
 .pen-feutre i{width:22px;background:linear-gradient(#F2B36A 0 9px,#F1F1F4 9px)}
 .pen-plume i{background:linear-gradient(#8A96A0 0 10px,#4E7A48 10px 13px,#F1F1F4 13px)}
-.pen-gomme i{width:28px;height:40px;border-radius:8px;background:#F1EEEA;border:1.5px solid #DDD5CB}
+.pen-gomme i{width:28px;box-sizing:border-box;border-radius:8px;background:#F1EEEA;border:1.5px solid #DDD5CB}
 .dp-inks{position:absolute;left:10px;right:10px;bottom:calc(90px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px;padding:12px;border-radius:14px;background:#FFFFFF;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .dp-inks[hidden]{display:none}
 .dp-inks button{width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
@@ -829,7 +839,7 @@ body.agpage .settings-link{display:none}
 
 
 <script>
-var APP_VERSION = "Planner_0.34";
+var APP_VERSION = "Planner_0.35";
 (function(){
 "use strict";
 var CAL = "alessia.caruso2511@gmail.com";
@@ -1395,6 +1405,7 @@ function viewGazette(){
 function fmtShort(d){ var x = parseISO(String(d).slice(0,10)); return x.getDate() + " " + MOIS[x.getMonth()]; }
 
 function render(){
+  if (S.view === "notes" && document.activeElement && document.activeElement.id === "noteSearch" && location.hash === "#notes"){ refreshNoteList(); return; }
   var navSig = navOrder().slice(0, 3).join(); if (S.navSig !== navSig || !document.querySelector("#navIn > *")){ S.navSig = navSig; renderNav(); }
   var v = S.view;
   var hero = document.getElementById("hero");
@@ -2854,7 +2865,7 @@ function sortedNotes(){
   }).sort(function(a, b){
     if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
     var ka = pr.sort === "creation" ? a.createdAt : a.updatedAt, kb = pr.sort === "creation" ? b.createdAt : b.updatedAt;
-    return (kb || "") > (ka || "") ? 1 : -1;
+    ka = ka || ""; kb = kb || ""; return kb > ka ? 1 : kb < ka ? -1 : 0;
   });
 }
 var ICON = {
@@ -2867,7 +2878,7 @@ var ICON = {
   undo:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
   redo:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>',
   palette:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/></svg>',
-  wave:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 6v12M23 11v2"/></svg>',
+  wave:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4M6 7v10M10 4v16M14 8v8M18 6v12M22 11v2"/></svg>',
   image:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
   draw:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3-6 6-12 8-12s-1 8 1 9 4-4 5-4-1 5 1 6"/></svg>',
   check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>',
@@ -2879,38 +2890,55 @@ var ICON = {
   close:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 function noteCard(n){
-  var bg = noteBg(n.bg), thumb = n.thumb ? '<div class="nc-img"><img data-mid="' + h(n.thumb) + '" alt=""></div>' : "";
+  var bg = noteBg(n.bg), thumb = n.thumb ? '<div class="nc-img"><img data-mid="' + h(n.thumb) + '"' + (S.media[n.thumb] ? ' src="' + h(S.media[n.thumb].data) + '"' : "") + ' alt=""></div>' : "";
   var preview = (n.text || "").split("\n").filter(function(l){ return l.trim(); }).slice(0, 5).join("\n");
   return '<button type="button" class="ncard2 bg-' + bg.id + (bg.dark ? " dark" : "") + '" data-act="note-open" data-id="' + h(n._id) + '" style="' + noteBgStyle(bg.id) + '">'
-    + (bg.stk ? '<img class="nc-stk a" src="' + stk(bg.stk) + '" alt=""><img class="nc-stk b" src="' + stk(bg.stk) + '" alt="">' : "")
+    + (bg.stk ? '<img class="nc-stk b" src="' + stk(bg.stk) + '" alt="">' : "")
     + (bg.id === "mois" ? '<img class="nc-stk b" src="' + stk(S.theme.motif) + '" alt="">' : "")
     + thumb + '<span class="nc-body">' + (n.title ? '<span class="nc-t">' + h(n.title) + '</span>' : "")
     + (preview ? '<span class="nc-p">' + h(preview) + '</span>' : (!n.title && !thumb ? '<span class="nc-p nc-empty">Note vide</span>' : ""))
     + '<span class="nc-d">' + h(noteDate(n.updatedAt)) + (n.hasAudio ? ICON.audio : "") + (n.pinned ? '<span class="nc-pin" aria-label="Épinglée">' + ICON.pin + '</span>' : "") + '</span></span></button>';
 }
 function viewNotes(){
-  var pr = notePrefs(), folders = noteFolders(), list = sortedNotes();
+  var folders = noteFolders();
   var chips = [["__all","Tous"]].concat(folders.map(function(f){ return [f, f]; })).concat([["__none","Sans catégorie"]]).map(function(c){ return '<button type="button" class="tchip" data-act="note-folder" data-f="' + h(c[0]) + '" aria-pressed="' + (S.noteFolder === c[0]) + '">' + h(c[1]) + '</button>'; }).join("");
   var tools = '<div class="n-tools"><label class="n-search">' + ICON.search + '<span class="sr">Rechercher des notes</span><input id="noteSearch" type="search" placeholder="Rechercher des notes" value="' + h(S.noteQuery) + '" autocomplete="off"></label><button type="button" class="n-icbtn" data-act="note-folders" aria-label="Dossiers">' + ICON.folder + '</button><button type="button" class="n-icbtn" data-act="note-prefs" aria-label="Options des notes">' + ICON.more + '</button></div>';
-  var fsz = '--nfs:' + ({petite:13, moyenne:14, grande:16})[pr.size] + 'px';
-  var cols = pr.layout === "liste" ? '<div class="n-col">' + list.map(noteCard).join("") + '</div>' : [0, 1].map(function(c){ return '<div class="n-col">' + list.filter(function(x, i){ return i % 2 === c; }).map(noteCard).join("") + '</div>'; }).join("");
-  var body = list.length ? '<div class="n-grid' + (pr.layout === "liste" ? " liste" : "") + '" style="' + fsz + '">' + cols + '</div>'
-    : '<div class="card soft-empty" style="margin-top:14px">' + (S.noteQuery ? "Aucune note ne correspond à ta recherche." : liveNotes().length ? "Aucune note dans ce dossier." : "Pas encore de note. Touche le <b>+</b> pour écrire, dessiner, ajouter une photo ou t'enregistrer.") + '</div>';
-  return '<section class="section gut" style="margin-top:18px" aria-label="Notes">' + tools + '<div class="topics n-chips">' + chips + '</div>' + body + '</section>'
+  return '<section class="section gut" style="margin-top:18px" aria-label="Notes">' + tools + '<div class="topics n-chips" id="noteChips">' + chips + '</div><div id="noteList">' + noteListHTML() + '</div></section>'
     + '<button type="button" class="fab" data-act="note-new" aria-label="Nouvelle note"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
 }
+function noteListHTML(){
+  var pr = notePrefs(), list = sortedNotes();
+  var fsz = '--nfs:' + ({petite:13, moyenne:14, grande:16})[pr.size] + 'px';
+  var cols = pr.layout === "liste" ? '<div class="n-col">' + list.map(noteCard).join("") + '</div>' : [0, 1].map(function(c){ return '<div class="n-col">' + list.filter(function(x, i){ return i % 2 === c; }).map(noteCard).join("") + '</div>'; }).join("");
+  return list.length ? '<div class="n-grid' + (pr.layout === "liste" ? " liste" : "") + '" style="' + fsz + '">' + cols + '</div>'
+    : '<div class="card soft-empty" style="margin-top:14px">' + (S.noteQuery ? "Aucune note ne correspond à ta recherche." : liveNotes().length ? "Aucune note dans ce dossier." : "Pas encore de note. Touche le <b>+</b> pour écrire, dessiner, ajouter une photo ou t'enregistrer.") + '</div>';
+}
+/* ne redessine que la liste : le champ de recherche n'est pas touché (sinon le clavier du téléphone perd des lettres) */
+function refreshNoteList(){ var l = document.getElementById("noteList"); if (l){ l.innerHTML = noteListHTML(); bindNoteCards(); } }
 function afterNotesRender(){
   var inp = document.getElementById("noteSearch");
-  if (inp){ inp.oninput = function(){ S.noteQuery = inp.value; var pos = inp.selectionStart; render(); var ni = document.getElementById("noteSearch"); if (ni){ ni.focus(); try { ni.setSelectionRange(pos, pos); } catch(e){} } }; }
-  document.querySelectorAll("img[data-mid]").forEach(function(im){ getMedia(im.dataset.mid).then(function(m){ if (m && m.data) im.src = m.data; else im.closest(".nc-img") && im.closest(".nc-img").remove(); }); });
+  if (inp) inp.oninput = function(){ S.noteQuery = inp.value; refreshNoteList(); };
+  /* le dossier choisi reste visible dans la rangée */
+  var ch = document.getElementById("noteChips"), on = ch && ch.querySelector('[aria-pressed="true"]');
+  if (on && on.offsetLeft + on.offsetWidth > ch.offsetLeft + ch.clientWidth) ch.scrollLeft = on.offsetLeft - ch.offsetLeft - 24;
+  bindNoteCards();
+}
+function bindNoteCards(){
+  document.querySelectorAll("#noteList img[data-mid]:not([src])").forEach(function(im){ getMedia(im.dataset.mid).then(function(m){ if (m && m.data) im.src = m.data; else im.closest(".nc-img") && im.closest(".nc-img").remove(); }); });
   bindLongPress();
 }
-/* appui long sur une note : actions rapides */
+/* appui long sur une note : actions rapides.
+   Le doigt qui se relève après l'appui long ne doit ni ouvrir la note ni refermer le menu. */
+var LONG_ON = false;
+document.addEventListener("click", function(e){ if (LONG_ON){ LONG_ON = false; e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener("pointerdown", function(){ LONG_ON = false; }, true);
 function bindLongPress(){
   document.querySelectorAll(".ncard2").forEach(function(c){
-    var t = null;
-    c.addEventListener("pointerdown", function(){ t = setTimeout(function(){ t = null; c.dataset.long = "1"; noteQuickMenu(c.dataset.id); }, 520); });
-    ["pointerup","pointerleave","pointercancel","pointermove"].forEach(function(ev){ c.addEventListener(ev, function(e){ if (ev === "pointermove" && t && (Math.abs(e.movementX) + Math.abs(e.movementY) < 4)) return; if (t){ clearTimeout(t); t = null; } }); });
+    var t = null, x = 0, y = 0;
+    function stop(){ if (t){ clearTimeout(t); t = null; } }
+    c.addEventListener("pointerdown", function(e){ stop(); LONG_ON = false; x = e.clientX; y = e.clientY; t = setTimeout(function(){ t = null; LONG_ON = true; noteQuickMenu(c.dataset.id); }, 520); });
+    c.addEventListener("pointermove", function(e){ if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ c.addEventListener(ev, stop); });
     c.addEventListener("contextmenu", function(e){ e.preventDefault(); });
   });
 }
@@ -2929,12 +2957,20 @@ function notePrefsSheet(){
     ["npSize","npSort","npLayout"].forEach(function(k){ document.getElementById(k).onchange = function(){ var p = {}; p[{npSize:"size", npSort:"sort", npLayout:"layout"}[k]] = this.value; saveNotePrefs(p).then(render); }; });
   });
 }
+/* nom de dossier valable ? (pas de doublon ni de nom réservé) */
+function folderName(v, old){
+  var n = cap(String(v || "").trim()).slice(0, 30), k = noAcc(n.toLowerCase());
+  if (!n) return null;
+  if (k === "tous" || k === "sans categorie"){ toast("Ce nom est déjà pris par l'appli, choisis-en un autre."); return null; }
+  var same = noteFolders().find(function(f){ return f !== old && noAcc(f.toLowerCase()) === k; });
+  return {name: same || n, exists: !!same};
+}
 function foldersSheet(){
   var folders = noteFolders(), live = liveNotes();
   var cnt = function(f){ return live.filter(function(n){ return f === "__all" ? true : f === "__none" ? !n.folder : n.folder === f; }).length; };
   var row = function(f, label, editable){ return '<div class="f-row' + (S.noteFolder === f ? " on" : "") + '"><button type="button" class="f-pick" data-act="note-folder" data-f="' + h(f) + '" data-close="1"><span>' + h(label) + '</span><span class="f-n">' + cnt(f) + '</span></button>' + (editable ? '<button type="button" class="mini" data-act="folder-ren" data-f="' + h(f) + '">Renommer</button><button type="button" class="mini" data-act="folder-del" data-f="' + h(f) + '">Supprimer</button>' : "") + '</div>'; };
   openSheet("Dossiers", '<div class="f-list">' + row("__all", "Tous", false) + folders.map(function(f){ return row(f, f, true); }).join("") + row("__none", "Sans catégorie", false) + '</div><form id="fFolder" class="fgrid" style="margin-top:16px"><div class="field"><label for="fName">Nouveau dossier</label><input id="fName" type="text" required maxlength="30"></div><button class="btn green" type="submit">Créer</button></form><button type="button" class="btn light" data-act="note-trash" style="width:100%;margin-top:14px">' + ICON.trash.replace('width="20" height="20"', 'width="16" height="16" style="vertical-align:-3px;margin-right:6px"') + 'Éléments supprimés récemment</button>', function(){
-    document.getElementById("fFolder").onsubmit = function(e){ e.preventDefault(); var n = cap(document.getElementById("fName").value.trim()); if (!n || n === "Tous" || n === "Sans catégorie") return; var fs = noteFolders(); if (fs.indexOf(n) < 0) fs.push(n); saveSettings({noteFolders: fs}).then(function(){ S.noteFolder = n; render(); foldersSheet(); }); };
+    document.getElementById("fFolder").onsubmit = function(e){ e.preventDefault(); var fn = folderName(document.getElementById("fName").value); if (!fn) return; var n = fn.name, fs = noteFolders(); if (!fn.exists) fs.push(n); saveSettings({noteFolders: fs}).then(function(){ S.noteFolder = n; render(); foldersSheet(); }); };
   });
 }
 function trashSheet(){
@@ -2995,12 +3031,12 @@ function openNote(id, preset){
   var isNew = !n;
   n = n ? Object.assign({}, n) : {_id: db.collection("notes").newId(), title:"", html:"", text:"", folder: (S.noteFolder !== "__all" && S.noteFolder !== "__none") ? S.noteFolder : null, bg:"papier", pinned:false, createdAt: nowISO(), updatedAt: nowISO()};
   if (preset) Object.assign(n, preset);
-  NE = {note:n, isNew:isNew, saved:!isNew, sig:null, mediaStart:(n.media || []).slice(), added:[], timer:null, range:null};
+  NE = {note:n, isNew:isNew, saved:!isNew, sig:null, mediaStart:(n.media || []).slice(), added:[], timer:null, range:null, hist:{past:[], cur:null, next:[], timer:null}};
   var bg = noteBg(n.bg), pr = notePrefs();
   var el = document.createElement("div"); el.id = "noteEd"; el.className = "note-editor bg-" + bg.id + (bg.dark ? " dark" : ""); el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Note");
   el.style.cssText = noteBgStyle(bg.id) + "--nfs:" + ({petite:15, moyenne:17, grande:19})[pr.size] + "px";
   el.innerHTML = '<div class="ne-top"><button type="button" class="ne-ic" data-act="ne-back" aria-label="Retour">' + ICON.back + '</button><span style="flex:1"></span><button type="button" class="ne-ic" data-act="ne-undo" aria-label="Annuler">' + ICON.undo + '</button><button type="button" class="ne-ic" data-act="ne-redo" aria-label="Rétablir">' + ICON.redo + '</button><button type="button" class="ne-ic" data-act="ne-bg" aria-label="Fond de la note">' + ICON.palette + '</button><button type="button" class="ne-ic" data-act="ne-menu" aria-label="Plus d\'options">' + ICON.more + '</button></div>'
-    + '<div class="ne-scroll"><input class="ne-title" id="neTitle" type="text" placeholder="Titre" value="' + h(n.title) + '" maxlength="120" aria-label="Titre"><p class="ne-meta"><span id="neDate"></span><span class="ne-sep"></span><span id="neCount"></span><button type="button" class="ne-folder" data-act="ne-folder" id="neFolder"></button></p>'
+    + '<div class="ne-scroll"><textarea class="ne-title" id="neTitle" rows="1" placeholder="Titre" maxlength="120" enterkeyhint="next" aria-label="Titre">' + h(n.title) + '</textarea><p class="ne-meta"><span id="neDate"></span><span class="ne-sep"></span><span id="neCount"></span><button type="button" class="ne-folder" data-act="ne-folder" id="neFolder"></button></p>'
     + '<div class="ne-body" id="neBody" contenteditable="true" data-ph="Commence à écrire…" aria-label="Contenu de la note">' + cleanHTML(n.html) + '</div></div>'
     + '<div class="ne-bar" id="neBar"><button type="button" class="ne-ic" data-act="ne-rec" aria-label="Note vocale">' + ICON.wave + '</button><button type="button" class="ne-ic" data-act="ne-img" aria-label="Ajouter une photo">' + ICON.image + '</button><button type="button" class="ne-ic" data-act="ne-draw" aria-label="Dessiner">' + ICON.draw + '</button><button type="button" class="ne-ic" data-act="ne-todo" aria-label="Liste à cocher">' + ICON.check + '</button><button type="button" class="ne-ic" data-act="ne-fmt" aria-label="Mise en forme">' + ICON.text + '</button></div>'
     + '<div class="ne-pop" id="nePop" hidden></div><input type="file" id="neFile" accept="image/*" hidden>';
@@ -3008,10 +3044,22 @@ function openNote(id, preset){
   document.body.classList.add("ne-open");
   var body = el.querySelector("#neBody"), title = el.querySelector("#neTitle");
   body.querySelectorAll("figure[data-media]").forEach(hydrateFigure);
-  updateNeMeta();
+  updateNeMeta(); fitTitle();
+  NE.hist.cur = {html:neHTML(body), at:0}; histButtons();
   if (!isNew){ NE.last = collectNote(); NE.sig = JSON.stringify(NE.last); }
-  body.addEventListener("input", function(){ updateNeMeta(); queueSave(); keepCaret(); });
+  body.addEventListener("input", function(e){
+    /* Entrée après une ligne cochée : la nouvelle ligne n'est pas cochée */
+    if (e.inputType === "insertParagraph") body.querySelectorAll('ul.todo>li[data-done="1"]').forEach(function(li){ if (!li.textContent.replace(/\u200B/g, "").trim()) li.dataset.done = "0"; });
+    updateNeMeta(); queueSave(); histSoon(); keepCaret();
+  });
+  body.addEventListener("beforeinput", function(e){ if (e.inputType === "historyUndo" || e.inputType === "historyRedo"){ e.preventDefault(); histGo(e.inputType === "historyUndo" ? -1 : 1); } });
+  body.addEventListener("keydown", function(e){ if (!(e.ctrlKey || e.metaKey)) return; var k = e.key.toLowerCase(); if (k === "z" || k === "y"){ e.preventDefault(); histGo(k === "y" || e.shiftKey ? 1 : -1); } });
   body.addEventListener("keyup", keepCaret);
+  /* toucher une case, un bouton de la barre ou du menu n'ouvre pas (et ne ferme pas) le clavier */
+  body.addEventListener("mousedown", function(e){ if (todoHit(e)) e.preventDefault(); });
+  el.addEventListener("mousedown", function(e){ if (e.target.closest(".ne-top button,.ne-bar button,.ne-pop button,figure")) e.preventDefault(); });
+  /* toucher la note referme le panneau du bas (sauf mise en forme et enregistrement) */
+  el.querySelector(".ne-scroll").addEventListener("pointerdown", function(){ var p = document.getElementById("nePop"); if (!p.hidden && !REC && !p.querySelector(".ne-fmt")) nePop(null); });
   /* toucher le vide sous le texte (ou à côté) ne ferme pas le clavier : le curseur va à la fin */
   var scr = el.querySelector(".ne-scroll");
   scr.addEventListener("mousedown", function(e){
@@ -3024,12 +3072,18 @@ function openNote(id, preset){
   });
   el.querySelector("#neBar").addEventListener("mousedown", function(e){ if (e.target.id === "neBar") e.preventDefault(); });
   body.addEventListener("focus", function(){ setTimeout(keepCaret, 350); });
-  title.addEventListener("input", function(){ queueSave(); });
+  title.addEventListener("input", function(){ if (/\n/.test(title.value)) title.value = title.value.replace(/\s*\n\s*/g, " "); fitTitle(); queueSave(); });
   title.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); body.focus(); } });
-  body.addEventListener("paste", function(e){ e.preventDefault(); var t = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t); });
+  title.addEventListener("paste", function(e){
+    var t = (e.clipboardData || window.clipboardData).getData("text/plain").replace(/\r/g, "").trim(); if (t.indexOf("\n") < 0) return;
+    /* plusieurs lignes collées dans le titre : la première devient le titre, le reste va dans la note */
+    e.preventDefault(); var ls = t.split("\n"); if (!title.value.trim()) title.value = ls.shift().replace(/^#{1,3}\s+/, "").slice(0, 120);
+    fitTitle(); body.focus(); pasteText(ls.join("\n").replace(/^\n+/, ""));
+  });
+  body.addEventListener("paste", function(e){ e.preventDefault(); pasteText((e.clipboardData || window.clipboardData).getData("text/plain")); });
   body.addEventListener("click", function(e){
-    var li = e.target.closest("ul.todo>li");
-    if (li && e.clientX - li.getBoundingClientRect().left < 30){ li.dataset.done = li.dataset.done === "1" ? "0" : "1"; queueSave(); }
+    var li = todoHit(e); if (!li) return;
+    li.dataset.done = li.dataset.done === "1" ? "0" : "1"; updateNeMeta(); queueSave(); histPush();
   });
   document.addEventListener("selectionchange", trackRange);
   el.querySelector("#neFile").onchange = onPickImage;
@@ -3060,18 +3114,152 @@ function placeCaret(){
   if (NE.range && b.contains(NE.range.startContainer)){ s.removeAllRanges(); s.addRange(NE.range); }
   else { var r = document.createRange(); r.selectNodeContents(b); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
 }
-function insertBlock(html){
-  placeCaret();
-  document.execCommand("insertHTML", false, html + "<div><br></div>");
-  var b = document.getElementById("neBody");
-  b.querySelectorAll("figure[data-media]").forEach(function(f){ if (!f.firstChild) hydrateFigure(f); });
-  updateNeMeta(); queueSave();
+/* case à cocher touchée ? (zone large, facile à viser au doigt) */
+function todoHit(e){ var li = e.target.closest && e.target.closest("ul.todo>li"); return li && e.clientX - li.getBoundingClientRect().left < 36 ? li : null; }
+function fitTitle(){ var t = document.getElementById("neTitle"); if (t){ t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; } }
+function neHTML(b){ var c = b.cloneNode(true); c.querySelectorAll("figure").forEach(function(f){ f.innerHTML = ""; f.removeAttribute("contenteditable"); }); return cleanHTML(c.innerHTML); }
+
+/* --- annuler / rétablir : toute la note (texte, cases, photos, dessins, mise en forme) --- */
+function caretAt(b){ var s = window.getSelection(); if (!s.rangeCount || !b.contains(s.getRangeAt(0).endContainer)) return 0; var r = document.createRange(); r.selectNodeContents(b); r.setEnd(s.getRangeAt(0).endContainer, s.getRangeAt(0).endOffset); return r.toString().length; }
+function histButtons(){ if (!NE) return; var q = function(a){ return document.querySelector('#noteEd [data-act="' + a + '"]'); }; q("ne-undo").disabled = !NE.hist.past.length; q("ne-redo").disabled = !NE.hist.next.length; }
+function histPush(){
+  if (!NE) return; clearTimeout(NE.hist.timer); NE.hist.timer = null;
+  var b = document.getElementById("neBody"), H = NE.hist, html = neHTML(b);
+  if (H.cur && H.cur.html === html) return;
+  H.past.push(H.cur); if (H.past.length > 80) H.past.shift();
+  H.cur = {html:html, at:caretAt(b)}; H.next = []; histButtons();
 }
+function histSoon(){ var H = NE.hist; clearTimeout(H.timer); H.timer = setTimeout(histPush, 450); document.querySelector('#noteEd [data-act="ne-undo"]').disabled = false; }
+function histGo(dir){
+  if (!NE) return; histPush();
+  var H = NE.hist, b = document.getElementById("neBody"), from = dir < 0 ? H.past : H.next, to = dir < 0 ? H.next : H.past;
+  if (!from.length) return;
+  to.push(H.cur); H.cur = from.pop();
+  b.querySelectorAll("figure").forEach(function(f){ if (f._audio) f._audio.pause(); });
+  b.innerHTML = H.cur.html; b.querySelectorAll("figure[data-media]").forEach(hydrateFigure);
+  NE.range = null;
+  if (document.activeElement === b){
+    var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), n, left = H.cur.at, r = document.createRange(); r.selectNodeContents(b); r.collapse(false);
+    while ((n = w.nextNode())){ if (n.parentNode.closest("figure")) continue; if (left <= n.length){ r.setStart(n, left); r.collapse(true); break; } left -= n.length; }
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  updateNeMeta(); queueSave(); histButtons(); keepCaret();
+}
+
+/* --- la note vue comme une suite de lignes : texte, titre, puce, case, média --- */
+var BLOCKS = "div,p,h3,ul,ol,figure";
+function neLines(b){
+  var out = [], R0 = NE.range && b.contains(NE.range.startContainer) ? NE.range : null, pos = R0 && [R0.startContainer, R0.startOffset, R0.endContainer, R0.endOffset];
+  (function walk(parent, ctx){
+    var inl = null;
+    Array.prototype.slice.call(parent.childNodes).forEach(function(c){
+      var tag = c.nodeType === 1 ? c.tagName : "";
+      if (tag === "UL" || tag === "OL"){
+        inl = null; var todo = c.classList.contains("todo");
+        Array.prototype.slice.call(c.childNodes).forEach(function(li){
+          if (li.nodeType !== 1){ if (li.textContent.trim()){ var x = document.createElement("li"); c.insertBefore(x, li); x.appendChild(li); out.push({type:todo ? "todo" : "ul", done:"0", el:x}); } return; }
+          var k = {type:todo ? "todo" : "ul", done:li.dataset.done || "0"};
+          if (li.querySelector(BLOCKS)) walk(li, k); else out.push({type:k.type, done:k.done, el:li});
+        });
+      } else if (tag === "FIGURE"){ inl = null; out.push({type:"fig", el:c}); }
+      else if (tag === "DIV" || tag === "P" || tag === "H3"){ inl = null; if (c.querySelector(BLOCKS)) walk(c, ctx); else out.push({type:tag === "H3" ? "h3" : ctx.type, done:ctx.done, el:c}); }
+      else if (tag === "BR" && inl){ inl = null; }
+      else {
+        if (c.nodeType === 3 && !c.length) return;
+        if (!inl){ inl = document.createElement("div"); parent.insertBefore(inl, c); out.push({type:ctx.type, done:ctx.done, el:inl}); }
+        inl.appendChild(c); if (tag === "BR") inl = null;
+      }
+    });
+  })(b, {type:"div", done:"0"});
+  /* ranger une ligne déplace le curseur : on le remet où il était */
+  if (pos) try { var r = document.createRange(); r.setStart(pos[0], Math.min(pos[1], pos[0].nodeType === 3 ? pos[0].length : pos[0].childNodes.length)); r.setEnd(pos[2], Math.min(pos[3], pos[2].nodeType === 3 ? pos[2].length : pos[2].childNodes.length)); NE.range = r; if (document.activeElement === b){ var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } } catch(e){}
+  return out;
+}
+function lineEl(type, html){ var e = document.createElement("div"); if (html) e.innerHTML = html; return {type:type, done:"0", el:e}; }
+function lineEmpty(l){ return l.type !== "fig" && !l.el.textContent.replace(/\u200B/g, "").trim(); }
+/* réécrit la note à partir de ses lignes, en gardant le curseur en place */
+function neRebuild(b, lines, caret){
+  var s = window.getSelection(), R0 = s.rangeCount && b.contains(s.getRangeAt(0).startContainer) ? s.getRangeAt(0) : NE.range;
+  var pos = R0 && b.contains(R0.startContainer) ? [R0.startContainer, R0.startOffset, R0.endContainer, R0.endOffset] : null, list = null, frag = document.createDocumentFragment();
+  lines.forEach(function(l){
+    var want = l.type === "fig" ? "FIGURE" : l.type === "h3" ? "H3" : l.type === "div" ? "DIV" : "LI", e = l.el;
+    if (e.tagName !== want){ e = document.createElement(want); while (l.el.firstChild) e.appendChild(l.el.firstChild); if (pos){ if (pos[0] === l.el) pos[0] = e; if (pos[2] === l.el) pos[2] = e; } l.el = e; }
+    if (want !== "FIGURE" && !e.firstChild) e.appendChild(document.createElement("br"));
+    if (want === "LI"){
+      if (l.type === "todo") e.dataset.done = l.done || "0"; else e.removeAttribute("data-done");
+      if (!list || list._t !== l.type){ list = document.createElement("ul"); list._t = l.type; if (l.type === "todo") list.className = "todo"; frag.appendChild(list); }
+      list.appendChild(e);
+    } else { list = null; frag.appendChild(e); }
+  });
+  b.textContent = ""; b.appendChild(frag);
+  b.querySelectorAll("figure[data-media]").forEach(function(f){ if (!f.firstChild) hydrateFigure(f); });
+  var r = document.createRange();
+  try {
+    if (caret){ r.selectNodeContents(caret.el); r.collapse(false); }
+    else if (pos && b.contains(pos[0]) && b.contains(pos[2])){ r.setStart(pos[0], pos[1]); r.setEnd(pos[2], pos[3]); }
+    else throw 0;
+  } catch(e){ r.selectNodeContents(b); r.collapse(false); }
+  NE.range = r.cloneRange();
+  if (document.activeElement === b){ s.removeAllRanges(); s.addRange(r); }
+  updateNeMeta(); queueSave(); histPush(); keepCaret();
+}
+/* lignes touchées par le curseur ou la sélection */
+function pickedLines(b, lines){
+  var r = NE.range, hit = r && b.contains(r.startContainer) ? lines.filter(function(l){ return l.type !== "fig" && r.intersectsNode(l.el); }) : [];
+  return hit;
+}
+function setLines(type){
+  var b = document.getElementById("neBody"); trackRange(); histPush();
+  var lines = neLines(b), hit = pickedLines(b, lines);
+  if (!hit.length){ var last = lines[lines.length - 1]; if (last && lineEmpty(last)) hit = [last]; else { var nl = lineEl("div"); lines.push(nl); hit = [nl]; } b.focus(); return apply(hit[0]); }
+  b.focus(); apply(null);
+  function apply(caret){
+    var off = hit.every(function(l){ return l.type === type; });
+    hit.forEach(function(l){ if (type !== "todo" || off) l.done = "0"; l.type = off ? "div" : type; });
+    neRebuild(b, lines, caret || (hit.length === 1 && lineEmpty(hit[0]) ? hit[0] : null));
+  }
+}
+/* ajoute une photo, un dessin ou un son après la ligne du curseur, sans ouvrir le clavier */
+function insertBlock(html){
+  var b = document.getElementById("neBody"); histPush();
+  var lines = neLines(b), hit = pickedLines(b, lines), i = hit.length ? lines.indexOf(hit[hit.length - 1]) : lines.length - 1;
+  var t = document.createElement("div"); t.innerHTML = html; var fig = {type:"fig", el:t.firstChild};
+  if (i >= 0 && lineEmpty(lines[i]) && lines[i].type === "div") lines.splice(i, 0, fig); else lines.splice(i + 1, 0, fig);
+  var next = lines[lines.indexOf(fig) + 1]; if (!next || next.type === "fig"){ next = lineEl("div"); lines.splice(lines.indexOf(fig) + 1, 0, next); }
+  neRebuild(b, lines, next);
+  setTimeout(function(){ if (fig.el.scrollIntoView) fig.el.scrollIntoView({block:"nearest"}); }, 80);
+}
+/* coller : « ☐ », « [ ] » ou « - [ ] » devient une case, « # » un titre ; le reste est du texte */
+var TODO_RE = /^\s*(?:[-*•]\s*)?(?:\[([ xX]?)\]|([☐☑☒✓✔]))\s*(.*)$/, HEAD_RE = /^\s*#{1,3}\s+(.+)$/;
+function pasteText(t){
+  t = String(t || "").replace(/\r/g, "").replace(/\n+$/, ""); if (!t) return;
+  var ls = t.split("\n"), b = document.getElementById("neBody"), ti = document.getElementById("neTitle");
+  trackRange();
+  var lines = neLines(b), hit = pickedLines(b, lines), cur = hit[hit.length - 1] || lines[lines.length - 1], inTodo = !!(cur && hit.length && cur.type === "todo" && ls.length > 1);
+  if (!inTodo && !ls.some(function(l){ return TODO_RE.test(l) || HEAD_RE.test(l); })){ neRebuild(b, lines); b.focus(); placeCaret(); document.execCommand("insertText", false, t); histPush(); return; }
+  histPush();
+  if (!ti.value.trim() && /^\s*#\s+/.test(ls[0]) && lines.every(lineEmpty)){ ti.value = ls.shift().replace(/^\s*#\s+/, "").trim().slice(0, 120); fitTitle(); while (ls.length && !ls[0].trim()) ls.shift(); }
+  var add = [];
+  ls.forEach(function(l){
+    var m = l.match(TODO_RE), hd = l.match(HEAD_RE), x;
+    if (m){ x = lineEl("todo", h(m[3])); x.done = /[xX☑☒✓✔]/.test(m[1] || m[2] || "") ? "1" : "0"; }
+    else if (hd) x = lineEl("h3", h(hd[1]));
+    else if (inTodo){ if (!l.trim()) return; x = lineEl("todo", h(l.replace(/^\s*[-*•]\s+/, "").trim())); }
+    else x = lineEl("div", l.trim() ? h(l) : "");
+    add.push(x);
+  });
+  if (!add.length){ queueSave(); return; }
+  var at = cur ? lines.indexOf(cur) : -1;
+  if (cur && lineEmpty(cur)) lines.splice.apply(lines, [at, 1].concat(add)); else lines.splice.apply(lines, [at + 1, 0].concat(add));
+  neRebuild(b, lines, add[add.length - 1]);
+}
+/* l'appli passe en arrière-plan : on enregistre tout de suite */
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden" && typeof NE !== "undefined" && NE) saveNote(); });
 function updateNeMeta(){
   if (!NE) return; var n = NE.note, b = document.getElementById("neBody");
   var txt = noteText(b);
   document.getElementById("neDate").textContent = (function(d){ return d.getDate() + " " + MOIS[d.getMonth()] + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); })(new Date(n.updatedAt || n.createdAt));
-  var c = txt.replace(/\s/g, "").length; document.getElementById("neCount").textContent = c + " caractère" + (c > 1 ? "s" : "");
+  var c = txt.replace(/^[☐☑] ?/gm, "").replace(/\s/g, "").length; document.getElementById("neCount").textContent = c + " caractère" + (c > 1 ? "s" : "");
   document.getElementById("neFolder").textContent = n.folder || "Sans catégorie";
   b.classList.toggle("empty", !txt.trim() && !b.querySelector("figure,ul.todo"));
 }
@@ -3088,10 +3276,9 @@ function collectNote(ne){
   ne = ne || NE;
   var b = document.getElementById("neBody"), n = ne.note;
   if (!b) return ne.last || {media: (n.media || []), title: n.title, text: n.text};
-  var c = b.cloneNode(true); c.querySelectorAll("figure").forEach(function(f){ f.innerHTML = ""; f.removeAttribute("contenteditable"); });
   var figs = Array.prototype.slice.call(b.querySelectorAll("figure[data-media]"));
   var visual = figs.find(function(f){ return f.dataset.kind !== "audio"; });
-  return {title: document.getElementById("neTitle").value.trim(), html: cleanHTML(c.innerHTML), text: noteText(b), media: figs.map(function(f){ return f.dataset.media; }), thumb: visual ? visual.dataset.media : null, hasAudio: figs.some(function(f){ return f.dataset.kind === "audio"; }), folder: n.folder || null, bg: n.bg || "papier", pinned: !!n.pinned, createdAt: n.createdAt};
+  return {title: document.getElementById("neTitle").value.trim(), html: neHTML(b), text: noteText(b), media: figs.map(function(f){ return f.dataset.media; }), thumb: visual ? visual.dataset.media : null, hasAudio: figs.some(function(f){ return f.dataset.kind === "audio"; }), folder: n.folder || null, bg: n.bg || "papier", pinned: !!n.pinned, createdAt: n.createdAt};
 }
 function saveNote(){
   if (!NE || !db) return Promise.resolve();
@@ -3116,21 +3303,27 @@ function closeNote(skipHistory){
     if (ne.saved && !d.title && !d.text && !d.media.length) db.collection("notes").doc(ne.note._id).delete().catch(function(){});
   });
   document.querySelectorAll("#noteEd figure").forEach(function(f){ if (f._audio) f._audio.pause(); });
-  stopRecording(true);
+  stopRecording(true); clearTimeout(ne.hist.timer);
   document.removeEventListener("selectionchange", trackRange);
   var el = document.getElementById("noteEd"); if (el) el.remove();
   document.body.classList.remove("ne-open");
   NE = null;
   if (!skipHistory && history.state && history.state.ne) history.back();
 }
-function neBack(){ if (history.state && history.state.ne) history.back(); else closeNote(true); }
+var NE_QUIT = false;
+function neBack(){ NE_QUIT = true; if (history.state && history.state.ne) history.back(); else { NE_QUIT = false; closeNote(true); } }
 window.addEventListener("popstate", function(){
   var st = history.state || {};
-  if (!st.dp && DP) closeDraw(false, true);
-  if (!st.ne && !st.dp && NE) closeNote(true);
+  if (!st.dp && DP){ closeDraw(true, true); return; } /* le geste retour garde le dessin */
+  if (!st.ne && !st.dp && NE){
+    var quit = NE_QUIT, p = document.getElementById("nePop"); NE_QUIT = false;
+    if (!quit && (document.getElementById("sw") || REC || !p.hidden)){ if (document.getElementById("sw")) closeSheet(); else if (REC) stopRecording(false); else nePop(null); history.pushState({ne:1}, ""); return; }
+    closeNote(true);
+  }
+  NE_QUIT = false;
 });
 function setNoteField(patch){ Object.assign(NE.note, patch); var el = document.getElementById("noteEd"); if (patch.bg){ var bg = noteBg(patch.bg); el.className = "note-editor bg-" + bg.id + (bg.dark ? " dark" : ""); el.style.cssText = noteBgStyle(bg.id) + "--nfs:" + el.style.getPropertyValue("--nfs"); } NE.saved = NE.saved || false; updateNeMeta(); saveNote(); }
-function nePop(html){ var p = document.getElementById("nePop"); if (!html || (!p.hidden && p.dataset.k === html.slice(0, 40))){ p.hidden = true; p.innerHTML = ""; return; } p.dataset.k = html.slice(0, 40); p.innerHTML = html; p.hidden = false; }
+function nePop(html){ var p = document.getElementById("nePop"); if (!p) return; if (!html || (!p.hidden && p.dataset.k === html.slice(0, 40))){ p.hidden = true; p.innerHTML = ""; return; } p.dataset.k = html.slice(0, 40); p.innerHTML = html; p.hidden = false; }
 function neBgPicker(){
   var cur = NE.note.bg || "papier";
   nePop('<div class="bg-row">' + NOTE_BGS.map(function(b){ return '<button type="button" class="bg-sw bg-' + b.id + (b.id === cur ? " on" : "") + '" data-act="ne-setbg" data-bg="' + b.id + '" style="' + noteBgStyle(b.id) + '" aria-label="Fond ' + b.name + '"' + (b.id === cur ? ' aria-pressed="true"' : "") + '>' + (b.stk ? '<img src="' + stk(b.stk) + '" alt="">' : b.id === "mois" ? '<img src="' + stk(S.theme.motif) + '" alt="">' : "") + '<span>' + b.name + '</span></button>'; }).join("") + '</div>');
@@ -3140,11 +3333,11 @@ function neMenu(){
   nePop('<div class="ne-menu"><button type="button" data-act="ne-pin">' + (n.pinned ? "Désépingler" : "Épingler") + '</button><button type="button" data-act="ne-folder">Déplacer vers un dossier</button>' + (navigator.share ? '<button type="button" data-act="ne-share">Partager le texte</button>' : "") + '<button type="button" data-act="ne-del">Supprimer la note</button></div>');
 }
 function neFmt(){ nePop('<div class="ne-fmt"><button type="button" data-act="fmt" data-c="bold"><b>Gras</b></button><button type="button" data-act="fmt" data-c="h3">Titre</button><button type="button" data-act="fmt" data-c="ul">• Liste</button><button type="button" data-act="fmt" data-c="plain">Normal</button></div>'); }
-function folderPicker(cb){
+function folderPicker(cb, cur){
   var fs = noteFolders();
-  openSheet("Dossier", '<div class="f-list">' + [[null, "Sans catégorie"]].concat(fs.map(function(f){ return [f, f]; })).map(function(f){ return '<div class="f-row"><button type="button" class="f-pick" data-act="pick-folder" data-f="' + h(f[0] || "") + '"><span>' + h(f[1]) + '</span></button></div>'; }).join("") + '</div><form id="fFolder2" class="fgrid" style="margin-top:16px"><div class="field"><label for="fName2">Nouveau dossier</label><input id="fName2" type="text" required maxlength="30"></div><button class="btn green" type="submit">Créer</button></form>', function(){
+  openSheet("Dossier", '<div class="f-list">' + [[null, "Sans catégorie"]].concat(fs.map(function(f){ return [f, f]; })).map(function(f){ return '<div class="f-row' + ((cur || null) === f[0] ? " on" : "") + '"><button type="button" class="f-pick" data-act="pick-folder" data-f="' + h(f[0] || "") + '"><span>' + h(f[1]) + '</span></button></div>'; }).join("") + '</div><form id="fFolder2" class="fgrid" style="margin-top:16px"><div class="field"><label for="fName2">Nouveau dossier</label><input id="fName2" type="text" required maxlength="30"></div><button class="btn green" type="submit">Créer</button></form>', function(){
     S.pickFolder = cb;
-    document.getElementById("fFolder2").onsubmit = function(e){ e.preventDefault(); var n = cap(document.getElementById("fName2").value.trim()); if (!n) return; var f2 = noteFolders(); if (f2.indexOf(n) < 0) f2.push(n); saveSettings({noteFolders: f2}).then(function(){ closeSheet(); cb(n); }); };
+    document.getElementById("fFolder2").onsubmit = function(e){ e.preventDefault(); var fn = folderName(document.getElementById("fName2").value); if (!fn) return; var n = fn.name, f2 = noteFolders(); if (!fn.exists) f2.push(n); saveSettings({noteFolders: f2}).then(function(){ closeSheet(); cb(n); }); };
   });
 }
 /* photo */
@@ -3162,7 +3355,7 @@ function compressImage(file){
       for (var i = 0; i < tries.length; i++){
         var sc = Math.min(1, tries[i][0] / Math.max(img.width, img.height)), c = document.createElement("canvas");
         c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        var cx = c.getContext("2d"); cx.fillStyle = "#FFFFFF"; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(img, 0, 0, c.width, c.height);
         var d = c.toDataURL("image/jpeg", tries[i][1]);
         if (d.length < 700000 || i === tries.length - 1){ URL.revokeObjectURL(url); return res(d); }
       }
@@ -3176,6 +3369,7 @@ var REC = null;
 function startRecording(){
   if (!navigator.mediaDevices || !window.MediaRecorder){ toast("L'enregistrement audio n'est pas disponible sur ce téléphone."); return; }
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    if (!NE || REC){ stream.getTracks().forEach(function(t){ t.stop(); }); return; } /* note refermée entre-temps */
     var type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(function(t){ return MediaRecorder.isTypeSupported(t); }) || "";
     var mr = new MediaRecorder(stream, type ? {mimeType:type, audioBitsPerSecond:24000} : {audioBitsPerSecond:24000}), chunks = [], t0 = Date.now();
     REC = {mr:mr, stream:stream, t0:t0, cancel:false, tick:null};
@@ -3212,16 +3406,32 @@ function openDraw(figure){
   el.innerHTML = '<div class="dp-top"><button type="button" class="ne-ic" data-act="dp-cancel" aria-label="Annuler le dessin">' + ICON.close + '</button><span style="flex:1"></span><button type="button" class="ne-ic" data-act="dp-undo" aria-label="Annuler le dernier trait">' + ICON.undo + '</button><button type="button" class="ne-ic" data-act="dp-redo" aria-label="Rétablir">' + ICON.redo + '</button><button type="button" class="ne-ic" data-act="dp-done" aria-label="Terminer le dessin">' + ICON.done + '</button></div><canvas id="dpCanvas"></canvas><div class="dp-tools"><button type="button" class="dp-color" data-act="dp-colors" aria-label="Couleur" style="background:' + DP.color + '"></button>' + PENS.map(function(p){ return '<button type="button" class="dp-pen pen-' + p.id + (p.id === DP.pen ? " on" : "") + '" data-act="dp-pen" data-p="' + p.id + '" aria-label="' + p.name + '" aria-pressed="' + (p.id === DP.pen) + '"><i></i><span>' + p.name + '</span></button>'; }).join("") + '</div><div class="dp-inks" id="dpInks" hidden>' + INKS.map(function(c){ return '<button type="button" data-act="dp-ink" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur ' + c + '"></button>'; }).join("") + '</div>';
   document.body.appendChild(el);
   var cv = el.querySelector("#dpCanvas"), dpr = Math.min(window.devicePixelRatio || 1, 2);
-  function size(){ var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); redrawPad(); }
-  DP.cv = cv; DP.dpr = dpr;
-  if (figure){ var im = figure.querySelector("img"); if (im && im.src){ var b = new Image(); b.onload = function(){ DP && (DP.base = b, redrawPad()); }; b.src = im.src; } }
-  requestAnimationFrame(size);
-  var cur = null;
-  cv.addEventListener("pointerdown", function(e){ cv.setPointerCapture(e.pointerId); var p = PENS.find(function(x){ return x.id === DP.pen; }); cur = {pen:p.id, color:DP.color, pts:[[e.offsetX, e.offsetY, e.pressure || .5, e.timeStamp]]}; DP.strokes.push(cur); DP.redo = []; document.getElementById("dpInks").hidden = true; });
-  cv.addEventListener("pointermove", function(e){ if (!cur) return; var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; evs.forEach(function(ev){ cur.pts.push([ev.offsetX, ev.offsetY, ev.pressure || .5, ev.timeStamp]); }); redrawPad(); });
-  ["pointerup","pointercancel"].forEach(function(t){ cv.addEventListener(t, function(){ cur = null; }); });
+  /* taille réelle de la feuille (et non sa taille pendant l'animation) : le trait reste sous le doigt */
+  function size(){ if (!DP || !cv.clientWidth) return; var w = Math.round(cv.clientWidth * dpr), hg = Math.round(cv.clientHeight * dpr); if (cv.width !== w || cv.height !== hg){ cv.width = w; cv.height = hg; } commitPad(); }
+  DP.cv = cv; DP.dpr = dpr; DP.cur = null;
+  size();
+  if (window.ResizeObserver){ DP.ro = new ResizeObserver(size); DP.ro.observe(cv); }
+  if (figure){ var im = figure.querySelector("img"); if (im && im.src){ var b = new Image(); b.onload = function(){ if (DP){ DP.base = b; commitPad(); } }; b.src = im.src; } }
+  var pid = null;
+  function at(e){ var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pressure || .5, e.timeStamp]; }
+  cv.addEventListener("pointerdown", function(e){
+    if (pid !== null || e.button > 0) return; /* un seul doigt dessine */
+    e.preventDefault(); pid = e.pointerId; try { cv.setPointerCapture(pid); } catch(er){}
+    DP.cur = {pen:DP.pen, color:DP.color, pts:[at(e)]}; DP.redo = []; document.getElementById("dpInks").hidden = true; redrawPad();
+  });
+  /* sans ça, le premier appui sur un outil après un trait rapide est ignoré par le navigateur */
+  ["touchstart","touchmove"].forEach(function(t){ cv.addEventListener(t, function(e){ if (e.cancelable) e.preventDefault(); }, {passive:false}); });
+  cv.addEventListener("pointermove", function(e){
+    if (e.pointerId !== pid || !DP.cur) return;
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : []; if (!evs.length) evs = [e];
+    evs.forEach(function(ev){ DP.cur.pts.push(at(ev)); });
+    if (!DP.raf) DP.raf = requestAnimationFrame(function(){ if (DP){ DP.raf = 0; redrawPad(); } });
+  });
+  ["pointerup","pointercancel"].forEach(function(t){ cv.addEventListener(t, function(e){ if (e.pointerId !== pid) return; pid = null; if (DP && DP.cur){ DP.strokes.push(DP.cur); DP.cur = null; commitPad(); } }); });
+  dpButtons();
   history.pushState({ne:1, dp:1}, "");
 }
+function dpButtons(){ var q = function(a){ return document.querySelector('#drawPad [data-act="' + a + '"]'); }; if (!q("dp-undo")) return; q("dp-undo").disabled = !DP.strokes.length; q("dp-redo").disabled = !DP.redo.length; }
 function strokeOn(ctx, s, k){
   var p = PENS.find(function(x){ return x.id === s.pen; }) || PENS[0];
   ctx.save();
@@ -3230,7 +3440,9 @@ function strokeOn(ctx, s, k){
   ctx.strokeStyle = s.color; ctx.lineCap = p.id === "feutre" ? "butt" : "round"; ctx.lineJoin = "round";
   if (p.soft){ ctx.shadowColor = s.color; ctx.shadowBlur = 3 * k; }
   var pts = s.pts;
-  if (p.ink || p.soft){
+  if (pts.length === 1){ /* un simple point */
+    ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(pts[0][0]*k, pts[0][1]*k, Math.max(1.2, p.w * .6) * k, 0, 7); ctx.fill();
+  } else if (p.ink || p.soft){
     for (var i = 1; i < pts.length; i++){
       var a = pts[i-1], b = pts[i], dt = Math.max(1, b[3] - a[3]), v = Math.hypot(b[0]-a[0], b[1]-a[1]) / dt;
       ctx.lineWidth = Math.max(.8, p.w * (p.ink ? Math.max(.45, 1.3 - v * .9) : (.6 + b[2]))) * k;
@@ -3240,17 +3452,23 @@ function strokeOn(ctx, s, k){
     ctx.lineWidth = p.w * k * (p.erase || p.id === "feutre" ? 1 : (.7 + (pts[0][2] || .5) * .6));
     ctx.beginPath(); ctx.moveTo(pts[0][0]*k, pts[0][1]*k);
     for (var j = 1; j < pts.length - 1; j++){ var mx = (pts[j][0] + pts[j+1][0]) / 2, my = (pts[j][1] + pts[j+1][1]) / 2; ctx.quadraticCurveTo(pts[j][0]*k, pts[j][1]*k, mx*k, my*k); }
-    var last = pts[pts.length-1]; ctx.lineTo(last[0]*k + (pts.length === 1 ? .1 : 0), last[1]*k); ctx.stroke();
+    var last = pts[pts.length-1]; ctx.lineTo(last[0]*k, last[1]*k); ctx.stroke();
   }
   ctx.restore();
 }
-function redrawPad(){
-  if (!DP || !DP.cv) return; var cv = DP.cv, ctx = cv.getContext("2d"), k = DP.dpr;
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  var layer = document.createElement("canvas"); layer.width = cv.width; layer.height = cv.height; var lc = layer.getContext("2d");
-  if (DP.base){ var bw = cv.width, bh = DP.base.height * bw / DP.base.width; lc.drawImage(DP.base, 0, 0, bw, bh); }
+/* traits terminés : dessinés une fois pour toutes sur une feuille à part */
+function commitPad(){
+  if (!DP || !DP.cv) return; var cv = DP.cv, k = DP.dpr, L = DP.layer || (DP.layer = document.createElement("canvas"));
+  L.width = cv.width; L.height = cv.height; var lc = L.getContext("2d");
+  if (DP.base){ var sc = Math.min(L.width / DP.base.width, L.height / DP.base.height), bw = DP.base.width * sc; lc.drawImage(DP.base, (L.width - bw) / 2, 0, bw, DP.base.height * sc); }
   DP.strokes.forEach(function(s){ strokeOn(lc, s, k); });
-  ctx.drawImage(layer, 0, 0);
+  redrawPad(); dpButtons();
+}
+/* puis seul le trait en cours est redessiné : pas de retard, même sur un grand dessin */
+function redrawPad(){
+  if (!DP || !DP.cv || !DP.layer) return; var cv = DP.cv, ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height); if (DP.layer.width && DP.layer.height) ctx.drawImage(DP.layer, 0, 0);
+  if (DP.cur) strokeOn(ctx, DP.cur, DP.dpr);
 }
 function exportDrawing(){
   var cv = DP.cv, w = cv.width, hgt = cv.height, src = cv.getContext("2d").getImageData(0, 0, w, hgt).data;
@@ -3267,7 +3485,9 @@ function exportDrawing(){
 function closeDraw(save, fromPop){
   if (!DP) return;
   var dp = DP;
-  if (save){
+  if (dp.cur){ dp.strokes.push(dp.cur); dp.cur = null; commitPad(); }
+  if (dp.ro) dp.ro.disconnect();
+  if (save && dp.strokes.length){
     var data = exportDrawing();
     if (data && NE){
       var noteId = NE.note._id;
@@ -3285,32 +3505,34 @@ function noteAction(act, b){
   var id = b.dataset.id;
   switch (act){
     case "note-new": openNote(null); return true;
-    case "note-open": if (b.dataset.long === "1"){ delete b.dataset.long; return true; } openNote(id); return true;
+    case "note-open": openNote(id); return true;
     case "note-folder": S.noteFolder = b.dataset.f; if (b.dataset.close) closeSheet(); render(); return true;
     case "note-folders": foldersSheet(); return true;
     case "note-prefs": notePrefsSheet(); return true;
     case "note-trash": trashSheet(); return true;
     case "note-restore": db.collection("notes").doc(id).update({deleted:false, deletedAt:null}).then(function(){ toast("Note restaurée."); setTimeout(trashSheet, 200); }).catch(dbErr); return true;
-    case "note-purge": var pn = S.notes.find(function(n){ return n._id === id; }); if (pn) purgeNote(pn).then(function(){ setTimeout(trashSheet, 200); }).catch(dbErr); return true;
+    case "note-purge": var pn = S.notes.find(function(n){ return n._id === id; }); if (pn && confirm("Effacer « " + (pn.title || "cette note") + " » pour de bon ?")) purgeNote(pn).then(function(){ setTimeout(trashSheet, 200); }).catch(dbErr); return true;
     case "note-pin": var nn = S.notes.find(function(n){ return n._id === id; }); if (nn) db.collection("notes").doc(id).update({pinned: !nn.pinned}).then(closeSheet).catch(dbErr); return true;
-    case "note-move": folderPicker(function(f){ db.collection("notes").doc(id).update({folder: f || null}).then(function(){ closeSheet(); toast("Note déplacée."); }).catch(dbErr); }); return true;
+    case "note-move": folderPicker(function(f){ db.collection("notes").doc(id).update({folder: f || null}).then(function(){ closeSheet(); toast("Note déplacée."); }).catch(dbErr); }, (S.notes.find(function(n){ return n._id === id; }) || {}).folder); return true;
     case "note-del": db.collection("notes").doc(id).update({deleted:true, deletedAt:nowISO()}).then(function(){ closeSheet(); toast("Note supprimée.", {undo:function(){ db.collection("notes").doc(id).update({deleted:false, deletedAt:null}).catch(dbErr); }}); }).catch(dbErr); return true;
     case "pick-folder": var cb = S.pickFolder; S.pickFolder = null; closeSheet(); if (cb) cb(b.dataset.f || null); return true;
-    case "folder-ren": var old = b.dataset.f, nv = prompt("Nouveau nom du dossier", old); if (!nv || !nv.trim() || nv.trim() === old) return true; nv = cap(nv.trim());
+    case "folder-ren": var old = b.dataset.f, nv = prompt("Nouveau nom du dossier", old); if (!nv || !nv.trim() || nv.trim() === old) return true;
+      var rn = folderName(nv, old); if (!rn) return true; if (rn.exists){ toast("Tu as déjà un dossier « " + rn.name + " »."); return true; } nv = rn.name;
       saveSettings({noteFolders: noteFolders().map(function(f){ return f === old ? nv : f; })}).then(function(){ S.notes.filter(function(n){ return n.folder === old; }).forEach(function(n){ db.collection("notes").doc(n._id).update({folder: nv}).catch(function(){}); }); if (S.noteFolder === old) S.noteFolder = nv; render(); foldersSheet(); }); return true;
     case "folder-del": var df = b.dataset.f;
       saveSettings({noteFolders: noteFolders().filter(function(f){ return f !== df; })}).then(function(){ S.notes.filter(function(n){ return n.folder === df; }).forEach(function(n){ db.collection("notes").doc(n._id).update({folder: null}).catch(function(){}); }); if (S.noteFolder === df) S.noteFolder = "__all"; render(); foldersSheet(); toast("Dossier supprimé. Ses notes sont dans « Sans catégorie »."); }); return true;
   }
   if (!NE) return false;
+  if (REC && /^ne-(bg|menu|img|draw|todo|fmt|folder|undo|redo)$/.test(act)){ toast("Termine d'abord ton enregistrement."); return true; }
   switch (act){
     case "ne-back": neBack(); return true;
-    case "ne-undo": document.getElementById("neBody").focus(); document.execCommand("undo"); updateNeMeta(); queueSave(); return true;
-    case "ne-redo": document.getElementById("neBody").focus(); document.execCommand("redo"); updateNeMeta(); queueSave(); return true;
+    case "ne-undo": histGo(-1); return true;
+    case "ne-redo": histGo(1); return true;
     case "ne-bg": neBgPicker(); return true;
-    case "ne-setbg": setNoteField({bg: b.dataset.bg}); neBgPicker(); neBgPicker(); return true;
+    case "ne-setbg": setNoteField({bg: b.dataset.bg}); document.querySelectorAll("#nePop .bg-sw").forEach(function(x){ var on = x === b; x.classList.toggle("on", on); if (on) x.setAttribute("aria-pressed", "true"); else x.removeAttribute("aria-pressed"); }); return true;
     case "ne-menu": neMenu(); return true;
     case "ne-pin": setNoteField({pinned: !NE.note.pinned}); nePop(null); toast(NE.note.pinned ? "Note épinglée." : "Note désépinglée."); return true;
-    case "ne-folder": nePop(null); folderPicker(function(f){ setNoteField({folder: f || null}); }); return true;
+    case "ne-folder": nePop(null); folderPicker(function(f){ if (NE) setNoteField({folder: f || null}); }, NE.note.folder); return true;
     case "ne-share": nePop(null); var d = collectNote(); navigator.share({title: d.title || "Note", text: (d.title ? d.title + "\n\n" : "") + d.text}).catch(function(){}); return true;
     case "ne-del": nePop(null); var did = NE.note._id, wasSaved = NE.saved; NE.saved = false; NE.timer && clearTimeout(NE.timer);
       if (wasSaved) db.collection("notes").doc(did).update({deleted:true, deletedAt:nowISO()}).then(function(){ toast("Note supprimée.", {undo:function(){ db.collection("notes").doc(did).update({deleted:false, deletedAt:null}).catch(dbErr); }}); }).catch(dbErr);
@@ -3320,21 +3542,23 @@ function noteAction(act, b){
     case "ne-rec": if (REC) stopRecording(false); else { nePop(null); startRecording(); } return true;
     case "rec-stop": stopRecording(false); return true;
     case "rec-cancel": stopRecording(true); return true;
-    case "ne-todo": nePop(null); placeCaret(); document.execCommand("insertHTML", false, '<ul class="todo"><li data-done="0">&#8203;</li></ul>'); queueSave(); return true;
+    case "ne-todo": nePop(null); setLines("todo"); return true;
     case "ne-fmt": neFmt(); return true;
-    case "fmt": placeCaret(); var c = b.dataset.c;
-      if (c === "bold") document.execCommand("bold"); else if (c === "h3") document.execCommand("formatBlock", false, "h3"); else if (c === "ul") document.execCommand("insertUnorderedList"); else { document.execCommand("formatBlock", false, "div"); document.execCommand("removeFormat"); }
-      queueSave(); return true;
-    case "fig-del": var fg = b.closest("figure"); if (fg){ if (fg._audio) fg._audio.pause(); fg.remove(); updateNeMeta(); queueSave(); } return true;
+    case "fmt": var c = b.dataset.c;
+      if (c === "bold"){ placeCaret(); document.execCommand("bold"); histSoon(); queueSave(); }
+      else if (c === "h3" || c === "ul") setLines(c);
+      else { placeCaret(); if (!window.getSelection().isCollapsed) document.execCommand("removeFormat"); setLines("div"); }
+      return true;
+    case "fig-del": var fg = b.closest("figure"); if (fg){ if (fg._audio) fg._audio.pause(); histPush(); fg.remove(); updateNeMeta(); queueSave(); histPush(); } return true;
     case "fig-draw": var fd = b.closest("figure"); if (fd) openDraw(fd); return true;
     case "aud-play": var fa = b.closest("figure"); if (fa && fa._audio){ document.querySelectorAll("#noteEd figure").forEach(function(o){ if (o !== fa && o._audio && !o._audio.paused){ o._audio.pause(); o.querySelector(".n-play").innerHTML = ICON.play; } }); if (fa._audio.paused){ fa._audio.play(); b.innerHTML = ICON.pause; } else { fa._audio.pause(); b.innerHTML = ICON.play; } } return true;
   }
   if (!DP) return false;
   switch (act){
-    case "dp-cancel": closeDraw(false); return true;
+    case "dp-cancel": if (!DP.strokes.length || confirm("Abandonner ce dessin ?")) closeDraw(false); return true;
     case "dp-done": closeDraw(true); return true;
-    case "dp-undo": if (DP.strokes.length){ DP.redo.push(DP.strokes.pop()); redrawPad(); } return true;
-    case "dp-redo": if (DP.redo.length){ DP.strokes.push(DP.redo.pop()); redrawPad(); } return true;
+    case "dp-undo": if (DP.strokes.length){ DP.redo.push(DP.strokes.pop()); commitPad(); } return true;
+    case "dp-redo": if (DP.redo.length){ DP.strokes.push(DP.redo.pop()); commitPad(); } return true;
     case "dp-pen": DP.pen = b.dataset.p; document.querySelectorAll(".dp-pen").forEach(function(x){ var on = x.dataset.p === DP.pen; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); return true;
     case "dp-colors": var ink = document.getElementById("dpInks"); ink.hidden = !ink.hidden; return true;
     case "dp-ink": DP.color = b.dataset.c; document.querySelector(".dp-color").style.background = DP.color; document.getElementById("dpInks").hidden = true; if (DP.pen === "gomme"){ DP.pen = "crayon"; noteAction("dp-pen", {dataset:{p:"crayon"}}); } return true;
