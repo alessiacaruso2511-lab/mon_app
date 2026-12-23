@@ -788,6 +788,18 @@ body.agpage .settings-link{display:none}
 .mcell.today .mn{width:24px!important;height:24px!important;font-size:12.5px!important;border-radius:50%;margin:1px 0}
 .mcell.today.sel .mn{box-shadow:none}
 .mcell.vac.past{opacity:.6}
+/* Planner_0.38 : dossiers Shine-Up */
+.mshine{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.mshine img{display:block;flex:1 1 0;min-height:0;width:100%;max-width:52px;object-fit:contain}
+.mshine b{flex:none;max-width:100%;font-size:9.5px;line-height:1.15;font-weight:800;white-space:nowrap;color:#5B36B8}
+.s-generale .mshine b{color:#A81E78}.s-show .mshine b{color:#9A5608}
+.mcell.shine .mpills{position:absolute!important;right:0;top:27px;z-index:1}
+.mcell.shine{position:relative!important}
+.mcell.shine.past .mshine{opacity:.5}
+/* petit écran : le dossier passe avant l'heure (elle reste visible en touchant le jour) */
+.month.tight .mshine b{display:none}
+.month.tight .mcell.shine:not(.today) .mn{height:18px!important}
+.month.tight .mcell.shine .mpills{top:22px}
 .mvac{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:2px;color:#1C7A6F;min-width:0;padding:0 2px}
 .mvac b{display:block;max-width:100%;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cp-multi{border:0;background:none;padding:2px 0;font:inherit;font-size:13.5px;font-weight:800;color:#2C679C;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -839,7 +851,7 @@ body.agpage .settings-link{display:none}
 
 
 <script>
-var APP_VERSION = "Planner_0.37";
+var APP_VERSION = "Planner_0.38";
 (function(){
 "use strict";
 var CAL = "alessia.caruso2511@gmail.com";
@@ -882,6 +894,15 @@ function tripOf(e){
   var dest = m ? m[1].replace(/\s+avec\s+.*$/i, "").trim() : "";
   if (!dest || TRIP_RE.test(dest)) dest = (e.meta || e.place || e.location || "").split(",")[0].trim();
   return {dest: dest || "Vacances"};
+}
+/* Répétitions et show Shine-Up : un dossier gel années 2000 dans le mois (répétition, générale, show) */
+var SHINE = {repet:"Répétition", generale:"Répétition générale", show:"Show"};
+function shineOf(e){
+  var n = normS((e && e.title) || ""); if (!/shine ?-?up/.test(n)) return null;
+  var k = /\bgenerale\b/.test(n) ? "generale" : /\brepet/.test(n) ? "repet" : /\b(show|spectacle)\b/.test(n) ? "show" : null;
+  if (!k) return null;
+  var tm = e.time ? fmtTime(e.time) : "";
+  return {k:k, name:SHINE[k] + " Shine-Up" + (tm ? " à " + tm : ""), lbl:k === "show" ? "SHOW" : k === "generale" ? ("Gén. " + tm).trim() : tm || "Répét"};
 }
 var WAVE_IC = '<svg width="22" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 5c2.5-2.4 4.5-2.4 7 0s4.5 2.4 7 0 4.5-2.4 6 0M2 11c2.5-2.4 4.5-2.4 7 0s4.5 2.4 7 0 4.5-2.4 6 0"/></svg>';
 function fmtDay(d){ return JOURS_L[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()]; }
@@ -992,7 +1013,7 @@ var COLOR_CAT = {"1":"danse","2":"sante","4":"famille","5":"admin","7":"rappel",
 /* couleur Google → domaine ; « Banane » posée par l'ancienne palette sur un rappel (notification à l'heure pile) reste un rappel */
 function catFromColor(colorId, rappel){ if (colorId === "5" && rappel) return "rappel"; return COLOR_CAT[colorId]; }
 var CAT_WORDS = [
-  ["danse", /\bdans|la sauce|yoga|pilates|zumba|salsa|bachata|kizomba|stretch|\bsport|muscu|fitness|footing|course a pied|natation|piscine|\bgym\b/],
+  ["danse", /\bdans|la sauce|shine ?-?up|\brepetition|yoga|pilates|zumba|salsa|bachata|kizomba|stretch|\bsport|muscu|fitness|footing|course a pied|natation|piscine|\bgym\b/],
   ["sante", /dentiste|medecin|docteur|\bdr\b|\bkine|osteo|ophtalmo|dermato|gyneco|gastro|cardio|orthodont|analyse|prise de sang|\blabo|pharmacie|hopital|clinique|radio|\birm\b|echographie|vaccin|\bpsy|sante|\bveto|veterinaire/],
   ["admin", /banque|impot|notaire|garage|garagiste|controle technique|mutuelle|assurance|\bcaf\b|mairie|prefecture|passeport|carte d'identite|permis|\bpret\b|dossier|comptable|urssaf|syndic|facture|agence/],
   ["famille", /maman|papa|theo|\banniv|apero|\bresto|restaurant|diner|dejeuner|manger|brunch|soiree|famille|copain|copine|\bamis?\b|\bchez (?!le\b|la\b|les\b|l'|un\b|une\b|mon\b|ma\b|mes\b|nous\b|moi\b)|\bfete|mariage|bapteme|noel|nouvelles/]
@@ -2552,11 +2573,13 @@ function monthHTML(){
     evs = evs.filter(function(e){ if (isShift(e)){ if (!shift) shift = e; return false; } return true; });
     evs.forEach(function(e){ if (e.src === "bday" || /^anniversaire/i.test(e.title)) nBd++; else if (!e.endDate || e.date === di || d === 1) nEv++; });
     var trip = null; evs = evs.filter(function(e){ var tr = tripOf(e); if (tr && !trip){ trip = tr; return false; } return true; });
-    var cls = "mcell" + (di === iso(t) ? " today" : "") + (di === S.monthSel ? " sel" : "") + (dt < t ? " past" : "") + (trip ? " vac" : "");
-    cells.push('<button type="button" class="' + cls + '" data-act="mday" data-d="' + di + '" aria-pressed="' + (di === S.monthSel) + '" aria-label="' + h(fmtDay(dt) + (evs.length ? ", " + evs.length + " événement" + (evs.length>1?"s":"") : ", rien de prévu")) + '"><span class="mn">' + d + '</span><span class="mpills" aria-hidden="true">' + evs.slice(0, fit ? (trip ? 0 : 1) : (evs.length > 2 ? 1 : 2)).map(function(e){
+    var shine = null; if (!trip) evs = evs.filter(function(e){ var sh = shineOf(e); if (sh && !shine){ shine = sh; return false; } return true; });
+    var room = trip || shine ? 0 : 1, nAll = evs.length + (shine ? 1 : 0);
+    var cls = "mcell" + (di === iso(t) ? " today" : "") + (di === S.monthSel ? " sel" : "") + (dt < t ? " past" : "") + (trip ? " vac" : "") + (shine ? " shine s-" + shine.k : "");
+    cells.push('<button type="button" class="' + cls + '" data-act="mday" data-d="' + di + '" aria-pressed="' + (di === S.monthSel) + '" aria-label="' + h(fmtDay(dt) + (shine ? ", " + shine.name : "") + (nAll ? ", " + nAll + " événement" + (nAll>1?"s":"") : ", rien de prévu")) + '"><span class="mn">' + d + '</span><span class="mpills" aria-hidden="true">' + evs.slice(0, shine ? 0 : fit ? room : (evs.length > 2 ? 1 : 2)).map(function(e){
       var C = CAT_COL[e.cat] || CAT_COL.neutre, sp = splitTitle(e.title, e.meta && e.src === "gcal" ? e.meta : e.place);
       return '<i style="background:' + (e.cat === "neutre" || !CAT_COL[e.cat] ? "#F1F1F4" : C[0]) + ';color:' + C[1] + '">' + h(sp.core) + '</i>';
-    }).join("") + ((fit ? evs.length > (trip ? 0 : 1) : evs.length > 2) ? '<em>+' + (evs.length - (fit && trip ? 0 : 1)) + '</em>' : "") + '</span>' + "" + (trip ? '<span class="mvac" aria-hidden="true">' + WAVE_IC + '<b>' + h(trip.dest) + '</b></span>' : "") + '</button>');
+    }).join("") + ((shine || fit ? evs.length > room : evs.length > 2) ? '<em>+' + (evs.length - (shine || (fit && trip) ? 0 : 1)) + '</em>' : "") + '</span>' + "" + (trip ? '<span class="mvac" aria-hidden="true">' + WAVE_IC + '<b>' + h(trip.dest) + '</b></span>' : "") + (shine ? '<span class="mshine" aria-hidden="true"><img src="img/shine-' + shine.k + '.svg" alt=""><b>' + h(shine.lbl) + '</b></span>' : "") + '</button>');
   }
   var sel = parseISO(S.monthSel || iso(m0)), selEvs = eventsOn(S.monthSel || iso(m0));
   var panel = '<div class="mpanel"><div class="wdate' + (S.monthSel === iso(t) ? " today" : "") + '"><small>' + JOURS[sel.getDay()].replace(".","") + '</small><b>' + sel.getDate() + '</b></div><div style="min-width:0">'
@@ -2573,7 +2596,8 @@ function fitMonth(){
   var app = document.getElementById("app"); if (app) app.style.paddingBottom = Math.max(0, window.innerHeight - bottom + 4) + "px";
   var tl = document.querySelector(".agfit .trlink"); if (tl) bottom -= tl.offsetHeight + 14;
   var avail = bottom - g.getBoundingClientRect().top - g.querySelector(".h").offsetHeight - 30;
-  g.style.setProperty("--mrow", Math.max(46, Math.min(110, Math.floor(avail / n))) + "px");
+  var row = Math.max(46, Math.min(110, Math.floor(avail / n)));
+  g.style.setProperty("--mrow", row + "px"); g.classList.toggle("tight", row < 68);
 }
 window.addEventListener("resize", function(){ fitMonth(); });
 /* Lecture du planning PDF de Théo (texte + positions extraits par pdf.js) */
